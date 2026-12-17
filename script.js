@@ -200,13 +200,16 @@ form.addEventListener('submit', async (event) => {
   submitButton.disabled = true;
 
   try {
-    const response = await fetch(form.action, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: {
-        'Accept': 'application/json'
-      }
-    });
+    const response = await fetch(
+  'https://formsubmit.co/ajax/mishkaderevyashka@gmail.com',
+  {
+    method: 'POST',
+    body: new FormData(form),
+    headers: {
+      'Accept': 'application/json'
+    }
+  }
+  );
 
     if (!response.ok) {
       throw new Error('Ошибка отправки');
