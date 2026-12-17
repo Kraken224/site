@@ -140,7 +140,8 @@ document.querySelectorAll('.file').forEach((file) => {
 document.getElementById('filesCount').textContent =
   'Объектов: ' + document.querySelectorAll('.file').length;
 
-// ===== Валидация формы =====
+
+// ===== Валидация и отправка формы =====
 const form = document.getElementById('form');
 const nameInput = document.getElementById('name');
 const emailInput = document.getElementById('email');
@@ -151,15 +152,15 @@ function setError(input, errorId, text) {
   input.classList.toggle('invalid', text !== '');
 }
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault(); // не перезагружаем страницу
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
 
   const name = nameInput.value.trim();
   const email = emailInput.value.trim();
   const message = messageInput.value.trim();
   const problems = [];
 
-  // Имя
+  // Проверка имени
   if (name === '') {
     setError(nameInput, 'nameError', 'Введите имя');
     problems.push('не указано имя');
@@ -167,18 +168,18 @@ form.addEventListener('submit', (event) => {
     setError(nameInput, 'nameError', '');
   }
 
-  // Email: обязательно должен быть символ @
+  // Проверка email
   if (email === '') {
     setError(emailInput, 'emailError', 'Введите email');
     problems.push('не указан email');
-  } else if (!email.includes('@')) {
-    setError(emailInput, 'emailError', 'В адресе нет символа @');
-    problems.push('в адресе нет символа @');
+  } else if (!emailInput.validity.valid) {
+    setError(emailInput, 'emailError', 'Некорректный email');
+    problems.push('неверный адрес почты');
   } else {
     setError(emailInput, 'emailError', '');
   }
 
-  // Сообщение
+  // Проверка сообщения
   if (message === '') {
     setError(messageInput, 'messageError', 'Напишите сообщение');
     problems.push('пустое сообщение');
@@ -187,9 +188,45 @@ form.addEventListener('submit', (event) => {
   }
 
   if (problems.length > 0) {
-    showModal('Ошибка', 'Письмо не отправлено: ' + problems.join(', ') + '.', 'error');
-  } else {
-    showModal('Почта', `Сообщение отправлено. Спасибо, ${name}!`, 'info');
+    showModal(
+      'Ошибка',
+      'Письмо не отправлено: ' + problems.join(', ') + '.',
+      'error'
+    );
+    return;
+  }
+
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error('Ошибка отправки');
+    }
+
+    showModal(
+      'Почта',
+      `Сообщение успешно отправлено. Спасибо, ${name}!`,
+      'info'
+    );
+
     form.reset();
+
+  } catch (error) {
+    showModal(
+      'Ошибка',
+      'Не удалось отправить сообщение. Попробуйте позже.',
+      'error'
+    );
+  } finally {
+    submitButton.disabled = false;
   }
 });
