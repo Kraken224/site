@@ -199,37 +199,41 @@ form.addEventListener('submit', async (event) => {
   const submitButton = form.querySelector('button[type="submit"]');
   submitButton.disabled = true;
 
-  try {
-    const response = await fetch(
-  'https://formsubmit.co/ajax/mishkaderevyashka@gmail.com',
-  {
-    method: 'POST',
-    body: new FormData(form),
-    headers: {
-      'Accept': 'application/json'
+ try {
+  const response = await fetch(
+    'https://formsubmit.co/ajax/mishkaderevyashka@gmail.com',
+    {
+      method: 'POST',
+      body: new FormData(form),
+      headers: {
+        'Accept': 'application/json'
+      }
     }
-  }
   );
 
-    if (!response.ok) {
-      throw new Error('Ошибка отправки');
-    }
+  const data = await response.json();
 
-    showModal(
-      'Почта',
-      `Сообщение успешно отправлено. Спасибо, ${name}!`,
-      'info'
-    );
-
-    form.reset();
-
-  } catch (error) {
-    showModal(
-      'Ошибка',
-      'Не удалось отправить сообщение. Попробуйте позже.',
-      'error'
-    );
-  } finally {
-    submitButton.disabled = false;
+  if (String(data.success) !== 'true') {
+    throw new Error(data.message || 'Сервис отклонил отправку');
   }
-});
+
+  showModal(
+    'Почта',
+    `Сообщение успешно отправлено. Спасибо, ${name}!`,
+    'info'
+  );
+
+  form.reset();
+
+} catch (error) {
+  console.error('Ошибка отправки:', error);
+
+  showModal(
+    'Ошибка',
+    'Не удалось отправить письмо: ' + error.message,
+    'error'
+  );
+
+} finally {
+  submitButton.disabled = false;
+}
