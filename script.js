@@ -21,10 +21,34 @@ const modalContent = document.getElementById('modalContent');
 let lastFocus = null;
 
 // type: 'info' | 'error' | 'image'
+
 function showModal(title, content, type = 'info') {
   lastFocus = document.activeElement;
   modalTitle.textContent = title;
   modalContent.innerHTML = '';
+
+  if (type === 'image') {
+    const img = document.createElement('img');
+    img.src = content;
+    img.alt = title;
+    img.className = 'modal-image';
+
+    modalContent.appendChild(img);
+    modalIconWrap.style.display = 'none';
+    modalWin.classList.add('modal__win--wide');
+    modalWin.classList.add('modal__win--image');
+  } else {
+    modalContent.textContent = content;
+    modalIcon.setAttribute('href', type === 'error' ? '#i-error' : '#i-info');
+    modalIconWrap.style.display = '';
+    modalWin.classList.remove('modal__win--wide');
+    modalWin.classList.remove('modal__win--image');
+  }
+
+  modal.hidden = false;
+  modal.querySelector('.btn').focus();
+}
+
 
   if (type === 'image') {
     const img = document.createElement('img');
