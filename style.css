@@ -1115,4 +1115,78 @@ textarea:focus-visible {
     stroke-dashoffset: 0;
     opacity: 1;
   }
+   
+/* ===== Контакты справа от формы ===== */
+
+.contacts {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.contacts .form {
+  flex: 1;
+  min-width: 0;
+}
+
+.direct {
+  flex: 0 0 230px;
+  min-width: 0;
+  padding: 14px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  align-self: stretch;
+}
+
+.direct h3 {
+  margin: 0 0 22px;
+  font-size: 15px;
+}
+
+.direct__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+
+.direct__item svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.direct__item span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.direct__item a {
+  color: #000080;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.direct__hint {
+  margin-top: 25px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Адаптация для телефонов */
+@media (max-width: 640px) {
+  .contacts {
+    flex-direction: column;
+  }
+
+  .direct {
+    flex: auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
 }
