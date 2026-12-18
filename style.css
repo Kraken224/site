@@ -578,15 +578,18 @@ textarea:focus-visible {
 
 .contacts {
   display: grid;
-  grid-template-columns: 1fr 220px;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  align-items: stretch;
   gap: 24px;
   padding: 18px 16px 16px;
+  min-width: 0;
 }
 
 .form {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .form__row {
@@ -611,6 +614,7 @@ textarea:focus-visible {
 .form__input {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .form__input input,
@@ -642,32 +646,73 @@ textarea:focus-visible {
   padding-left: 110px;
 }
 
+/* Правая панель контактов */
+
 .direct {
   display: flex;
   flex-direction: column;
+  flex: 0 0 230px;
   gap: 12px;
-  padding-left: 20px;
-  border-left: 1px solid var(--shadow);
-  box-shadow: -1px 0 var(--light);
+  min-width: 0;
+  padding: 14px;
+  background: var(--face);
+  border: 2px solid;
+  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
+  align-self: stretch;
 }
 
 .direct__title {
-  font-size: 14px;
-  color: #404040;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
-.direct__link {
+.direct__item {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  color: var(--select);
-  font-size: 15px;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 10px;
   overflow-wrap: anywhere;
 }
 
-.direct__link svg {
-  width: 24px;
-  height: 24px;
+/* Размер и положение иконок */
+
+.direct__item > svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  max-width: 22px;
+  flex: 0 0 22px;
+}
+
+/* Текст рядом с иконками */
+
+.direct__item div {
+  min-width: 0;
+}
+
+.direct__item span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #404040;
+}
+
+.direct__item a {
+  display: inline-block;
+  color: var(--select);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.direct__hint {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #404040;
 }
 
 /* =========================================================
@@ -851,7 +896,6 @@ textarea:focus-visible {
   padding-top: 6px;
 }
 
-/* Содержимое окна с картинкой */
 .modal__win--image .modal__body {
   flex: 1;
   min-height: 0;
@@ -897,17 +941,12 @@ textarea:focus-visible {
     display: none;
   }
 
-  .hero,
-  .contacts {
+  .hero {
     grid-template-columns: 1fr;
   }
 
-  .direct {
-    padding-left: 0;
-    padding-top: 16px;
-    border-left: none;
-    box-shadow: none;
-    border-top: 1px solid var(--shadow);
+  .contacts {
+    grid-template-columns: minmax(0, 1fr) 230px;
   }
 
   .files {
@@ -972,6 +1011,7 @@ textarea:focus-visible {
   }
 
   .contacts {
+    grid-template-columns: 1fr;
     padding: 14px 10px;
   }
 
@@ -992,7 +1032,14 @@ textarea:focus-visible {
     width: 100%;
   }
 
+  .direct {
+    width: 100%;
+    flex: none;
+    padding: 14px;
+  }
+
   /* Мобильное меню «Пуск» */
+
   .nav {
     position: absolute;
     left: 2px;
@@ -1060,6 +1107,7 @@ textarea:focus-visible {
   }
 
   /* Модальное окно с изображением */
+
   .modal {
     padding: 8px;
   }
@@ -1115,78 +1163,4 @@ textarea:focus-visible {
     stroke-dashoffset: 0;
     opacity: 1;
   }
-   
-/* ===== Контакты справа от формы ===== */
-
-.contacts {
-  display: flex;
-  align-items: stretch;
-  gap: 20px;
-}
-
-.contacts .form {
-  flex: 1;
-  min-width: 0;
-}
-
-.direct {
-  flex: 0 0 230px;
-  min-width: 0;
-  padding: 14px;
-  background: #c0c0c0;
-  border: 2px solid;
-  border-color: var(--shadow) var(--light) var(--light) var(--shadow);
-  align-self: stretch;
-}
-
-.direct h3 {
-  margin: 0 0 22px;
-  font-size: 15px;
-}
-
-.direct__item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 22px;
-  overflow-wrap: anywhere;
-}
-
-.direct__item svg {
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-.direct__item span {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 12px;
-}
-
-.direct__item a {
-  color: #000080;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.direct__hint {
-  margin-top: 25px;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-/* Адаптация для телефонов */
-@media (max-width: 640px) {
-  .contacts {
-    flex-direction: column;
-  }
-
-  .direct {
-    flex: auto;
-    width: 100%;
-    box-sizing: border-box;
-  }
-}
-
 }
