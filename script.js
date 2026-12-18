@@ -1,256 +1,391 @@
-// ===== Часы на панели задач =====
+
+// ======================================================
+// ЧАСЫ НА ПАНЕЛИ ЗАДАЧ
+// ======================================================
+
 const clock = document.getElementById('clock');
 
 function updateClock() {
+  if (!clock) return;
+
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
+
   clock.textContent = `${hh}:${mm}`;
 }
 
 updateClock();
 setInterval(updateClock, 10000);
 
-// ===== Системное окно (ошибки, сообщения, просмотр картинок) =====
+
+// ======================================================
+// СИСТЕМНОЕ ОКНО
+// ======================================================
+
 const modal = document.getElementById('modal');
-const modalWin = modal.querySelector('.modal__win');
+const modalWin = modal?.querySelector('.modal__win');
 const modalTitle = document.getElementById('modalTitle');
 const modalIcon = document.getElementById('modalIcon');
 const modalIconWrap = document.getElementById('modalIconWrap');
 const modalContent = document.getElementById('modalContent');
+
 let lastFocus = null;
 
-// type: 'info' | 'error' | 'image'
-
 function showModal(title, content, type = 'info') {
+  if (!modal || !modalWin || !modalContent) return;
+
   lastFocus = document.activeElement;
+
   modalTitle.textContent = title;
   modalContent.innerHTML = '';
 
   if (type === 'image') {
     const img = document.createElement('img');
+
     img.src = content;
     img.alt = title;
     img.className = 'modal-image';
 
+    img.onerror = () => {
+      modalContent.textContent = 'Не удалось загрузить изображение. Проверьте путь к файлу.';
+    };
+
     modalContent.appendChild(img);
+
     modalIconWrap.style.display = 'none';
     modalWin.classList.add('modal__win--wide');
     modalWin.classList.add('modal__win--image');
+
   } else {
     modalContent.textContent = content;
-    modalIcon.setAttribute('href', type === 'error' ? '#i-error' : '#i-info');
+
+    modalIcon.setAttribute(
+      'href',
+      type === 'error' ? '#i-error' : '#i-info'
+    );
+
     modalIconWrap.style.display = '';
+
     modalWin.classList.remove('modal__win--wide');
     modalWin.classList.remove('modal__win--image');
   }
 
   modal.hidden = false;
-  modal.querySelector('.btn').focus();
-}
 
-
-  if (type === 'image') {
-    const img = document.createElement('img');
-    img.src = content;
-    img.alt = title;
-    modalContent.appendChild(img);
-    modalIconWrap.style.display = 'none';
-    modalWin.classList.add('modal__win--wide');
-  } else {
-    modalContent.textContent = content;
-    modalIcon.setAttribute('href', type === 'error' ? '#i-error' : '#i-info');
-    modalIconWrap.style.display = '';
-    modalWin.classList.remove('modal__win--wide');
-  }
-
-  modal.hidden = false;
-  modal.querySelector('.btn').focus();
+  const closeButton = modal.querySelector('[data-close]');
+  if (closeButton) closeButton.focus();
 }
 
 function hideModal() {
+  if (!modal) return;
+
   modal.hidden = true;
-  if (lastFocus) lastFocus.focus();
+
+  if (modalWin) {
+    modalWin.classList.remove('modal__win--image');
+    modalWin.classList.remove('modal__win--wide');
+  }
+
+  if (lastFocus && typeof lastFocus.focus === 'function') {
+    lastFocus.focus();
+  }
 }
 
-modal.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', hideModal));
-modal.addEventListener('click', (e) => {
-  if (e.target === modal) hideModal(); // клик по затемнению
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !modal.hidden) hideModal();
+// Закрытие кнопками
+if (modal) {
+  modal.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', hideModal);
+  });
+
+  // Закрытие при нажатии на затемнение
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      hideModal();
+    }
+  });
+}
+
+// Закрытие клавишей Escape
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && modal && !modal.hidden) {
+    hideModal();
+  }
 });
 
-// ===== Кнопки окон: свернуть, развернуть, закрыть =====
+
+// ======================================================
+// КНОПКИ ОКОН: СВЕРНУТЬ, РАЗВЕРНУТЬ, ЗАКРЫТЬ
+// ======================================================
+
 document.querySelectorAll('.windows .win').forEach((win) => {
   win.querySelectorAll('.ctl').forEach((btn) => {
     btn.addEventListener('click', () => {
       const act = btn.dataset.act;
+
       if (act === 'min') {
         win.classList.toggle('win--min');
+
       } else if (act === 'max') {
         win.classList.toggle('win--max');
+
       } else if (act === 'close') {
-        showModal('Ошибка', 'Это окно закрыть нельзя: без него лабу не зачтут. Можно только свернуть.', 'error');
+        showModal(
+          'Ошибка',
+          'Это окно закрыть нельзя: без него лабу не зачтут. Можно только свернуть.',
+          'error'
+        );
       }
     });
   });
 });
 
-// ===== Меню: панель задач и кнопка «Пуск» =====
+
+// ======================================================
+// МЕНЮ И КНОПКА «ПУСК»
+// ======================================================
+
 const start = document.getElementById('start');
 const nav = document.getElementById('nav');
-const links = document.querySelectorAll('.nav__link, .icon[href^="#"]');
-const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
+
+const links = document.querySelectorAll(
+  '.nav__link, .icon[href^="#"]'
+);
+
+const isPhone = () =>
+  window.matchMedia('(max-width: 640px)').matches;
 
 function closeMenu() {
+  if (!nav || !start) return;
+
   nav.classList.remove('open');
   start.setAttribute('aria-expanded', 'false');
 }
 
-start.addEventListener('click', () => {
-  if (isPhone()) {
-    const open = nav.classList.toggle('open');
-    start.setAttribute('aria-expanded', String(open));
-  } else {
-    // на компьютере «Пуск» возвращает наверх
-    document.getElementById('home').scrollIntoView({ behavior: 'smooth' });
-  }
-});
+if (start && nav) {
+  start.addEventListener('click', () => {
+    if (isPhone()) {
+      const opened = nav.classList.toggle('open');
 
-document.addEventListener('click', (e) => {
-  if (!nav.contains(e.target) && !start.contains(e.target)) closeMenu();
-});
+      start.setAttribute('aria-expanded', String(opened));
+    } else {
+      const home = document.getElementById('home');
 
-// При переходе к разделу разворачиваем окно, если оно было свёрнуто
+      if (home) {
+        home.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!nav.contains(event.target) && !start.contains(event.target)) {
+      closeMenu();
+    }
+  });
+}
+
+// Переходы по разделам
 links.forEach((link) => {
   link.addEventListener('click', () => {
-    const target = document.querySelector(link.getAttribute('href'));
-    if (target) target.classList.remove('win--min');
+    const href = link.getAttribute('href');
+
+    if (!href || !href.startsWith('#')) return;
+
+    const target = document.querySelector(href);
+
+    if (target) {
+      target.classList.remove('win--min');
+    }
+
     closeMenu();
   });
 });
 
-// Подсвечиваем на панели задач раздел, который сейчас на экране
+
+// ======================================================
+// ПОДСВЕТКА АКТИВНОГО РАЗДЕЛА
+// ======================================================
+
 const navLinks = document.querySelectorAll('.nav__link');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      navLinks.forEach((l) => {
-        l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id);
-      });
-    }
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        navLinks.forEach((link) => {
+          link.classList.toggle(
+            'active',
+            link.getAttribute('href') === '#' + entry.target.id
+          );
+        });
+      }
+    });
+  }, {
+    rootMargin: '-45% 0px -50% 0px'
   });
-}, { rootMargin: '-45% 0px -50% 0px' });
 
-document.querySelectorAll('.windows .win').forEach((win) => observer.observe(win));
+  document.querySelectorAll('.windows .win').forEach((win) => {
+    observer.observe(win);
+  });
+}
 
-// ===== График: кнопка «Повторить» перезапускает анимацию =====
+
+// ======================================================
+// ГРАФИК: КНОПКА «ПОВТОРИТЬ»
+// ======================================================
+
 const plot = document.getElementById('plot');
-document.getElementById('replay').addEventListener('click', () => {
-  plot.classList.remove('run');
-  void plot.getBoundingClientRect(); // сброс, чтобы анимация началась заново
-  plot.classList.add('run');
-});
+const replay = document.getElementById('replay');
 
-// ===== Просмотр файлов из папки «Проекты» =====
-document.querySelectorAll('.file').forEach((file) => {
-  file.addEventListener('click', (e) => {
-    e.preventDefault();
-    showModal(file.dataset.title, file.getAttribute('href'), 'image');
+if (plot && replay) {
+  replay.addEventListener('click', () => {
+    plot.classList.remove('run');
+
+    void plot.getBoundingClientRect();
+
+    plot.classList.add('run');
+  });
+}
+
+
+// ======================================================
+// ПРОСМОТР КАРТИНОК ИЗ ПАПКИ «ПРОЕКТЫ»
+// ======================================================
+
+const files = document.querySelectorAll('.file');
+
+files.forEach((file) => {
+  file.addEventListener('click', (event) => {
+    // Запрещаем браузеру переходить по ссылке на картинку
+    event.preventDefault();
+
+    const imagePath = file.getAttribute('href');
+    const imageTitle = file.dataset.title || 'Изображение';
+
+    if (!imagePath) return;
+
+    // Открываем картинку внутри окна сайта
+    showModal(imageTitle, imagePath, 'image');
   });
 });
 
-document.getElementById('filesCount').textContent =
-  'Объектов: ' + document.querySelectorAll('.file').length;
+// Количество файлов
+const filesCount = document.getElementById('filesCount');
+
+if (filesCount) {
+  filesCount.textContent = 'Объектов: ' + files.length;
+}
 
 
-// ===== Валидация и отправка формы =====
+// ======================================================
+// ВАЛИДАЦИЯ И ОТПРАВКА ФОРМЫ
+// ======================================================
+
 const form = document.getElementById('form');
 const nameInput = document.getElementById('name');
 const emailInput = document.getElementById('email');
 const messageInput = document.getElementById('message');
 
 function setError(input, errorId, text) {
-  document.getElementById(errorId).textContent = text;
-  input.classList.toggle('invalid', text !== '');
+  const errorElement = document.getElementById(errorId);
+
+  if (errorElement) {
+    errorElement.textContent = text;
+  }
+
+  if (input) {
+    input.classList.toggle('invalid', text !== '');
+  }
 }
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
+if (form && nameInput && emailInput && messageInput) {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
 
-  const name = nameInput.value.trim();
-  const email = emailInput.value.trim();
-  const message = messageInput.value.trim();
-  const problems = [];
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const message = messageInput.value.trim();
 
-  // Проверка имени
-  if (name === '') {
-    setError(nameInput, 'nameError', 'Введите имя');
-    problems.push('не указано имя');
-  } else {
-    setError(nameInput, 'nameError', '');
-  }
+    const problems = [];
 
-  // Проверка email
-  if (email === '') {
-    setError(emailInput, 'emailError', 'Введите email');
-    problems.push('не указан email');
-  } else if (!emailInput.validity.valid) {
-    setError(emailInput, 'emailError', 'Некорректный email');
-    problems.push('неверный адрес почты');
-  } else {
-    setError(emailInput, 'emailError', '');
-  }
-
-  // Проверка сообщения
-  if (message === '') {
-    setError(messageInput, 'messageError', 'Напишите сообщение');
-    problems.push('пустое сообщение');
-  } else {
-    setError(messageInput, 'messageError', '');
-  }
-
-  if (problems.length > 0) {
-    showModal(
-      'Ошибка',
-      'Письмо не отправлено: ' + problems.join(', ') + '.',
-      'error'
-    );
-    return;
-  }
-
-  const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
-
-  try {
-    const response = await fetch(form.action, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: {
-        'Accept': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error('Ошибка отправки');
+    // Проверка имени
+    if (name === '') {
+      setError(nameInput, 'nameError', 'Введите имя');
+      problems.push('не указано имя');
+    } else {
+      setError(nameInput, 'nameError', '');
     }
 
-    showModal(
-      'Почта',
-      `Сообщение успешно отправлено. Спасибо, ${name}!`,
-      'info'
-    );
+    // Проверка email
+    if (email === '') {
+      setError(emailInput, 'emailError', 'Введите email');
+      problems.push('не указан email');
 
-    form.reset();
+    } else if (!emailInput.validity.valid) {
+      setError(emailInput, 'emailError', 'Некорректный email');
+      problems.push('неверный адрес почты');
 
-  } catch (error) {
-    showModal(
-      'Ошибка',
-      'Не удалось отправить сообщение. Попробуйте позже.',
-      'error'
-    );
-  } finally {
-    submitButton.disabled = false;
-  }
-});
+    } else {
+      setError(emailInput, 'emailError', '');
+    }
+
+    // Проверка сообщения
+    if (message === '') {
+      setError(messageInput, 'messageError', 'Напишите сообщение');
+      problems.push('пустое сообщение');
+    } else {
+      setError(messageInput, 'messageError', '');
+    }
+
+    // Если есть ошибки, прекращаем отправку
+    if (problems.length > 0) {
+      showModal(
+        'Ошибка',
+        'Письмо не отправлено: ' + problems.join(', ') + '.',
+        'error'
+      );
+
+      return;
+    }
+
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    if (submitButton) {
+      submitButton.disabled = true;
+    }
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Ошибка отправки');
+      }
+
+      showModal(
+        'Почта',
+        `Сообщение успешно отправлено. Спасибо, ${name}!`,
+        'info'
+      );
+
+      form.reset();
+
+    } catch (error) {
+      showModal(
+        'Ошибка',
+        'Не удалось отправить сообщение. Попробуйте позже.',
+        'error'
+      );
+
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+    }
+  });
+}
