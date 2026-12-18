@@ -1008,4 +1008,25 @@ textarea:focus-visible {
     stroke-dashoffset: 0;
     opacity: 1;
   }
+   @media (max-width: 640px) {
+  .modal {
+    padding: 8px;
+  }
+
+  .modal__win--wide {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .modal__body {
+    min-width: 0;
+    padding: 12px 8px;
+    gap: 8px;
+  }
+
+  .modal__content {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
 }
